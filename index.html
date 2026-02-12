@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine Velvet</title>
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:black;
+  font-family:'Segoe UI',sans-serif;
+  color:white;
+}
+
+#scene{
+  position:fixed;
+  width:100%;
+  height:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+  backdrop-filter: blur(10px);
+  transition: background 3s ease;
+}
+
+.text{
+  font-size:2.3em;
+  opacity:0;
+  transition: opacity 2s ease, transform 2s ease;
+  transform: scale(1.05);
+}
+
+.show{
+  opacity:1;
+  transform: scale(1);
+}
+
+.hotMode{
+  background: radial-gradient(circle at center, rgba(150,0,0,0.7), black);
+}
+
+button{
+  padding:15px 40px;
+  font-size:1.2em;
+  background:rgba(255,255,255,0.1);
+  border:2px solid white;
+  color:white;
+  border-radius:30px;
+  cursor:pointer;
+  margin-top:30px;
+}
+
+#canvas{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+}
+
+.zoom{
+  animation: zoomIn 30s forwards;
+}
+
+@keyframes zoomIn{
+  from{transform:scale(1);}
+  to{transform:scale(1.1);}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="canvas"></canvas>
+
+<audio autoplay loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/02/23/audio_7d50f1c5f3.mp3">
+</audio>
+
+<div id="scene" class="zoom">
+  <div id="textBox" class="text"></div>
+  <button id="btn">Begin</button>
+</div>
+
+<script>
+const messages=[
+  "Every thought of you burns slowly.",
+  "Closer… without touching.",
+  "Tension becomes its own language.",
+  "Not everything has to happen today.",
+  "Some things are meant to be anticipated.",
+  "And tonight… we let desire breathe quietly.",
+  "HAPPY VALENTINE’S DAY GRAVITY"
+];
+
+let i=0;
+const textBox=document.getElementById("textBox");
+const btn=document.getElementById("btn");
+const scene=document.getElementById("scene");
+
+btn.onclick=()=>{
+  btn.style.display="none";
+  showNext();
+};
+
+function showNext(){
+  if(i<messages.length){
+    textBox.classList.remove("show");
+    setTimeout(()=>{
+      textBox.innerHTML=messages[i];
+      textBox.classList.add("show");
+
+      if(messages[i]==="HAPPY VALENTINE’S DAY GRAVITY"){
+        scene.classList.add("hotMode");
+      }
+
+      i++;
+      setTimeout(showNext,3500);
+    },1000);
+  }
+}
+
+// Orbs
+const canvas=document.getElementById("canvas");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let orbs=[];
+for(let i=0;i<30;i++){
+  orbs.push({
+    x:Math.random()*canvas.width,
+    y:Math.random()*canvas.height,
+    r:Math.random()*100+40,
+    dx:(Math.random()-0.5)*0.4,
+    dy:(Math.random()-0.5)*0.4,
+    o:Math.random()*0.7+0.2
+  });
+}
+
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  orbs.forEach(o=>{
+    ctx.beginPath();
+    ctx.arc(o.x,o.y,o.r,0,Math.PI*2);
+    let g=ctx.createRadialGradient(o.x,o.y,0,o.x,o.y,o.r);
+    g.addColorStop(0,`rgba(255,50,70,${o.o})`);
+    g.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=g;
+    ctx.fill();
+    o.x+=o.dx;
+    o.y+=o.dy;
+    if(o.x<0||o.x>canvas.width) o.dx*=-1;
+    if(o.y<0||o.y>canvas.height) o.dy*=-1;
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+
+</body>
+</html>
